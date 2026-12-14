@@ -4,34 +4,45 @@ A portfolio of projects: photos and videos, sometimes with a song, sometimes wit
 
 ## Adding a project
 
-Create `_projects/my-project.md`. It appears on the homepage automatically, newest first, and gets its own page at `/projects/my-project/`.
+Create `_projects/my-project.md`. It appears on the homepage automatically and gets its own page at `/projects/my-project/`.
 
 ```markdown
 ---
 title: My project
 date: 2026-04-01
-cover: /assets/photos/my-project/cover.jpeg
-category: photography                          # optional, label on the homepage
-straight_from_camera: true                     # optional, shows a badge
-song: https://open.spotify.com/track/...       # optional, any Spotify track link
-description: One line for search and sharing.  # optional
+cover: /assets/photos/my-project/DSCF1234.jpeg
+focus: 60% 50%                # optional, the part of the cover to keep in view when cropped
+description: One line.        # optional, for search and sharing
+song:                         # optional
+  title: Song title
+  artist: Artist
+  url: https://open.spotify.com/track/...
 ---
 
 Write text anywhere, in Markdown.
 
-{% include photos.html dir="my-project" %}
-
-More text, then a video:
+{% include photos.html dir="my-project" show="DSCF1 DSCF2 DSCF3" %}
 
 {% include video.html file="my-video.mp4" %}
 
-And a single photo:
-
-![What is in the photo](/assets/photos/my-project/photo.jpeg)
+{% include photos.html dir="my-project" show="DSCF4" %}
 ```
 
-- **Photos** go in `assets/photos/<project>/`. `photos.html` shows everything in that folder, ordered by filename. To split a project into several groups with text between them, use subfolders: `dir="my-project/1-city"`, `dir="my-project/2-desert"`.
-- **Videos** go in `assets/videos/`. Use H.264 `.mp4` and keep them small: GitHub rejects files over 100 MB. Add `poster="/assets/photos/..."` to choose the still image.
+**Photos** go in `assets/photos/<project>/`. The layout follows from what you show:
+
+| You write | You get |
+| --- | --- |
+| `show="DSCF1 DSCF2"` | those photos in one row, at equal height |
+| `show="DSCF4"` | one photo, edge to edge (landscape) or at full screen height (portrait) |
+| no `show` | every photo in the folder, in rows that fill the width |
+
+The start of a filename is enough. The cover is already in the photo viewer, so you don't need to repeat it.
+
+**Videos** go in `assets/videos/`. Use H.264 `.mp4` and keep them small: GitHub rejects files over 100 MB. Add `poster="/assets/photos/..."` to choose the still image.
+
+### What happens automatically
+
+While building, [`_plugins/photos.rb`](_plugins/photos.rb) makes small WebP versions of each photo, reads the camera settings, and takes two colours from each cover for the page background and play button. The first build takes a few seconds, after that results are cached.
 
 ### Preparing photos
 
@@ -42,12 +53,16 @@ brew install imagemagick exiftool   # once
 
 This resizes, compresses and watermarks photos, and strips GPS and serial numbers. It **overwrites the files**, so keep your originals elsewhere. Photos that were already processed are skipped.
 
+## The homepage
+
+The four newest projects fill the first screen. With more than four, an overview of all projects, grouped by year, appears below it, and every page gets an "All projects" link.
+
 ## Running locally
 
 First time only:
 
 ```bash
-brew install rbenv ruby-build
+brew install rbenv ruby-build imagemagick
 echo 'eval "$(rbenv init - zsh)"' >> ~/.zshrc && source ~/.zshrc
 rbenv install
 bundle install

@@ -1,0 +1,4 @@
+{%- comment %} path, sizes (how wide it is shown), and optionally class, focus, eager {% endcomment -%}
+{%- assign photo = site.data.photos[include.path] -%}
+{%- unless photo %}<strong>Photo not found: {{ include.path }}</strong>{% endunless -%}
+<img{% if include.class %} class="{{ include.class }}"{% endif %} src="{{ photo.small | relative_url }}" srcset="{{ photo.srcset }}" sizes="{{ include.sizes }}" width="{{ photo.width }}" height="{{ photo.height }}" style="--ratio: {{ photo.ratio }}{% if include.focus %}; object-position: {{ include.focus }}{% endif %}" data-exif="{{ photo.exif }}" alt=""{% if include.eager %} fetchpriority="high"{% else %} loading="lazy" decoding="async"{% endif %}>

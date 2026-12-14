@@ -1,10 +1,12 @@
 ---
 title: Plants
 date: 2025-12-22
-category: photography
-straight_from_camera: true
 cover: /assets/photos/pantropica/green.jpeg
-song: https://open.spotify.com/track/2bBrirDuZf2mDbE6P7PCwh
+focus: 52% 50%
+song:
+  title: Door Shutter
+  artist: Brokenchord
+  url: https://open.spotify.com/track/2bBrirDuZf2mDbE6P7PCwh
 ---
 
-{% include photos.html dir="pantropica" %}
+{% include photos.html dir="pantropica" show="mix orange" %}

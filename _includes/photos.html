@@ -1,11 +1,47 @@
-{%- comment %} Every photo in assets/photos/<dir>/, ordered by filename. {% endcomment -%}
+{%- comment %}
+  dir="x"                 every photo in assets/photos/x/, by filename, in rows that fill the width
+  dir="x" show="a b c"    only these, in this order, as a single row (start of the filename is enough)
+  One photo on its own fills the screen: edge to edge if wide, full height if tall.
+{% endcomment -%}
 {%- assign prefix = "/assets/photos/" | append: include.dir | append: "/" -%}
+{%- assign paths = "" | split: "" -%}
 {%- assign files = site.static_files | sort: "path" -%}
-<div class="photos">
-{%- for file in files -%}
-{%- assign ext = file.extname | downcase -%}
-{%- if file.path contains prefix and ".jpg.jpeg.png.webp" contains ext %}
-<img src="{{ file.path | relative_url }}" alt="" loading="lazy" decoding="async">
+{%- if include.show -%}
+  {%- assign names = include.show | split: " " -%}
+  {%- for name in names -%}
+    {%- assign start = prefix | append: name -%}
+    {%- assign match = nil -%}
+    {%- for file in files -%}{%- if file.path contains start -%}{%- assign match = file.path -%}{%- break -%}{%- endif -%}{%- endfor -%}
+    {%- assign match = match | default: start -%}
+    {%- assign paths = paths | push: match -%}
+  {%- endfor -%}
+{%- else -%}
+  {%- for file in files -%}
+    {%- assign ext = file.extname | downcase -%}
+    {%- if file.path contains prefix and ".jpg.jpeg.png.webp" contains ext -%}{%- assign paths = paths | push: file.path -%}{%- endif -%}
+  {%- endfor -%}
 {%- endif -%}
+{%- assign kind = "flow" -%}
+{%- if paths.size == 1 -%}
+  {%- assign only = paths | first -%}
+  {%- assign photo = site.data.photos[only] -%}
+  {%- if photo.ratio > 1 -%}{%- assign kind = "wide" -%}{%- else -%}{%- assign kind = "tall" -%}{%- endif -%}
+{%- elsif include.show -%}
+  {%- assign kind = "row" -%}
+{%- endif -%}
+{%- assign total = 0 -%}
+{%- for path in paths -%}{%- assign photo = site.data.photos[path] -%}{%- assign total = total | plus: photo.ratio -%}{%- endfor -%}
+<div class="photos photos--{{ kind }}">
+{%- for path in paths -%}
+{%- assign photo = site.data.photos[path] -%}
+{%- assign ratio = photo.ratio -%}
+{%- if ratio > 1 -%}{%- assign phone = "100vw" -%}{%- else -%}{%- assign phone = "50vw" -%}{%- endif -%}
+{%- case kind -%}
+{%- when "wide" -%}{%- assign sizes = "100vw" -%}
+{%- when "tall" -%}{%- capture sizes -%}min(calc(92vh * {{ ratio }}), 90vw){%- endcapture -%}
+{%- when "row" -%}{%- assign share = ratio | times: 100 | divided_by: total | round -%}{%- capture sizes -%}(max-width: 700px) {{ phone }}, {{ share }}vw{%- endcapture -%}
+{%- else -%}{%- capture sizes -%}(max-width: 700px) {{ phone }}, {{ ratio | times: 26 | round }}rem{%- endcapture -%}
+{%- endcase %}
+{% include photo.html path=path sizes=sizes -%}
 {%- endfor %}
 </div>

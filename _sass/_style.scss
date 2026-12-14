@@ -1,30 +1,23 @@
-// Overlay text on photos is always white, in both themes
+// Text on photos is always white, in both themes
 $white: #FFFFFF;
+$gutter: clamp(1.25rem, 3vw, 2.5rem);
+$gap: clamp(0.5rem, 1vw, 1rem);
 
 // ── Themes ───────────────────────────────────────────
+// Each project page gets --tint and --accent from its cover (see _plugins/photos.rb).
 
 :root {
-  --bg:            #EDEAE3;
-  --text:          #111010;
-  --muted:         #787270;
-  --accent:        #1C3F2E;
-  --border:        #D5D0C8;
-  --glass-bg:      rgba(237, 234, 227, 0.65);
-  --glass-border:  rgba(255, 255, 255, 0.45);
-  --widget-bg:     rgba(255, 255, 255, 0.18);
-  --widget-border: rgba(255, 255, 255, 0.35);
+  color-scheme: light;
+  --base:   #EDEAE3;
+  --text:   #111010;
+  --amount: 70%;
 }
 
 @mixin dark-theme {
-  --bg:            #1A1917;
-  --text:          #E8E4DC;
-  --muted:         #9B9793;
-  --accent:        #5B9E76;
-  --border:        #302E2B;
-  --glass-bg:      rgba(22, 21, 19, 0.75);
-  --glass-border:  rgba(255, 255, 255, 0.07);
-  --widget-bg:     rgba(255, 255, 255, 0.06);
-  --widget-border: rgba(255, 255, 255, 0.1);
+  color-scheme: dark;
+  --base:   #141311;
+  --text:   #F0ECE4;
+  --amount: 35%;
 
   .theme-toggle .icon-sun  { display: block; }
   .theme-toggle .icon-moon { display: none; }
@@ -43,52 +36,71 @@ $white: #FFFFFF;
 html { -webkit-text-size-adjust: 100%; }
 
 body {
-  background: var(--bg);
+  background: color-mix(in oklab, var(--tint, var(--base)) var(--amount), var(--base));
   color: var(--text);
   font-family: 'DM Sans', sans-serif;
-  line-height: 1.65;
+  line-height: 1.6;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  transition: background 0.4s ease, color 0.3s ease;
 }
 
 main { flex: 1; }
 
-h1, h2, h3 {
+h1, h2, h3, .next-title {
   font-family: 'Fraunces', serif;
   font-style: italic;
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.05;
   letter-spacing: -0.02em;
 }
 
-a { color: var(--accent); text-underline-offset: 3px; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 
 img, video { max-width: 100%; display: block; }
 
 button { font: inherit; }
 
+::selection { background: var(--accent, var(--text)); color: #111; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// The photo you click grows into the next page's cover
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(*) { animation-duration: 0.5s; }
+  ::view-transition-old(*), ::view-transition-new(*) {
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
 // ── Header & footer ──────────────────────────────────
 
 .site-header {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  background: var(--glass-bg);
-  border-bottom: 1px solid var(--glass-border);
-  transition: background 0.4s ease, border-color 0.4s ease;
-}
-
-.header-inner {
-  max-width: 940px;
-  margin: 0 auto;
-  padding: 1.5rem 2.5rem;
+  padding: 1.5rem $gutter;
   display: flex;
   align-items: center;
   justify-content: space-between;
+
+  &--overlay {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 10;
+    color: $white;
+    padding-bottom: 5rem;
+    background: linear-gradient(rgba(0,0,0,0.5), transparent);
+    pointer-events: none;
+    > * { pointer-events: auto; }
+  }
 }
 
 .site-title {
@@ -96,240 +108,255 @@ button { font: inherit; }
   font-size: 1.3rem;
   font-weight: 700;
   font-style: italic;
-  color: var(--text);
   letter-spacing: -0.01em;
   text-decoration: none;
-  &:hover { color: var(--accent); }
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+
+  a { text-decoration: none; }
+  a:hover { text-decoration: underline; }
 }
 
 .theme-toggle {
   background: none;
   border: none;
   cursor: pointer;
-  color: var(--text);
-  padding: 0.2rem;
-  line-height: 1;
-  transition: color 0.15s;
-  &:hover { color: var(--accent); }
+  color: inherit;
+  padding: 0.75rem;
+  margin: -0.75rem;
 
   .icon-sun  { display: none; }
   .icon-moon { display: block; }
 }
 
 .site-footer {
-  padding: 2rem 2.5rem;
-  border-top: 1px solid var(--border);
-  font-size: 0.8rem;
-  color: var(--muted);
+  padding: 1.5rem $gutter;
+  font-size: 0.875rem;
+}
+.has-player .site-footer { padding-bottom: 8rem; }
+
+// ── Home: every project is a slice of the screen ─────
+
+.strip {
+  display: flex;
+  height: 100vh;
+  height: 100svh;
+  min-height: 30rem;
 }
 
-// ── Project grid (home) ──────────────────────────────
-
-.project-grid {
-  max-width: 940px;
-  margin: 0 auto;
-  padding: 2.5rem;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 1rem;
-}
-
-.project-card {
-  display: block;
+.slice {
   position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--tint, #000);
+  color: $white;
   text-decoration: none;
-  border-radius: 12px;
-  overflow: hidden;
-  transition: transform 0.2s, box-shadow 0.2s;
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 32px rgba(0,0,0,0.15);
-  }
-
-  .card-cover {
-    width: 100%;
-    aspect-ratio: 3 / 2;
-    object-fit: cover;
-    background: var(--border);
-    display: block;
-    filter: blur(8px);
-    transform: scale(1.08);
-    transition: filter 0.4s ease, transform 0.4s ease;
-  }
-
-  &:hover .card-cover {
-    filter: blur(0);
-    transform: scale(1);
-  }
-
-  .card-overlay {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    padding: 3.5rem 1rem 1rem;
-    background: linear-gradient(transparent, rgba(0,0,0,0.7));
-    pointer-events: none;
-
-    h2 {
-      font-size: 1rem;
-      color: $white;
-      text-shadow: 0 1px 6px rgba(0,0,0,0.35);
-    }
-  }
-
-  .card-category {
-    display: inline-block;
-    font-size: 0.68rem;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-    color: rgba(255,255,255,0.85);
-    background: rgba(255,255,255,0.18);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    border-radius: 100px;
-    padding: 0.18rem 0.6rem;
-    margin-bottom: 0.35rem;
-  }
-}
-
-// No hover on touch screens, so covers would stay blurred forever
-@media (hover: none) {
-  .project-card .card-cover {
-    filter: none;
-    transform: none;
-  }
-}
-
-// ── Project page ─────────────────────────────────────
-
-.project-cover {
-  height: 60vh;
-  min-height: 300px;
-  overflow: hidden;
-  position: relative;
-  background: var(--border);
+  transition: flex-grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
 
   img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    filter: blur(12px);
-    transform: scale(1.06);
   }
+
+  &:focus-visible { outline-offset: -6px; }
 }
 
-.project-cover-title {
+.slice-text {
   position: absolute;
   inset: auto 0 0;
-  background: linear-gradient(transparent, rgba(0,0,0,0.55));
+  padding: 7rem 0 $gutter clamp(0.9rem, 1.7vw, 2.5rem);
+  background: linear-gradient(transparent, rgba(0,0,0,0.7));
+  white-space: nowrap;
 
-  h1 {
-    max-width: 940px;
-    margin: 0 auto;
-    padding: 7rem 2.5rem 2.5rem;
-    font-size: clamp(1.75rem, 4vw, 3rem);
-    color: $white;
-    text-shadow: 0 2px 16px rgba(0,0,0,0.45);
+  h2 {
+    font-size: clamp(1.4rem, 2.2vw, 2.5rem);
+    line-height: 1.25;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
+.slice:first-child .slice-text { padding-left: $gutter; }
 
-.project-body {
-  max-width: 940px;
-  margin: 0 auto;
-  padding: 2.5rem 2.5rem 5rem;
+.slice-song {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.95rem;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
 
-  // Text between photos and videos: readable line length, centred
-  > p, > h2, > h3, > ul, > ol, > blockquote {
-    max-width: 620px;
-    margin: 0 auto 1em;
+// One slice is open: the newest, or the one being pointed at
+@mixin open { flex-grow: 3.5; .slice-song { opacity: 1; } }
+.strip:not(:has(.slice:hover, .slice:focus-visible)) .slice:first-child { @include open; }
+.slice:hover, .slice:focus-visible { @include open; }
+
+// ── Home: overview of all projects, by year ──────────
+
+.overview {
+  padding: clamp(3rem, 7vw, 6rem) $gutter;
+  display: grid;
+  gap: clamp(3rem, 6vw, 5rem);
+}
+
+.year {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) 6fr;
+  gap: 1.25rem;
+
+  h2 { font-size: clamp(2rem, 3.5vw, 3.5rem); line-height: 1; }
+
+  ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(11rem, 40vw), 1fr));
+    gap: 1.5rem $gap;
   }
-  > h2, > h3 { margin-top: 2em; }
-  > ul, > ol { padding-left: 1.5em; }
-  > blockquote {
-    border-left: 2px solid var(--accent);
-    padding-left: 1.25rem;
-    color: var(--muted);
-    font-family: 'Fraunces', serif;
-    font-style: italic;
-  }
 
-  // A single photo, written as ![](...), uses the full width
-  > p:has(> img) { max-width: none; }
+  a { display: block; text-decoration: none; }
+  a:hover { text-decoration: underline; }
 
   img {
     width: 100%;
     height: auto;
-    border-radius: 6px;
-    cursor: zoom-in;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    margin-bottom: 0.5rem;
+    background: var(--tint);
   }
 
-  > .photos, > video, > p:has(> img) { margin: 2.5rem 0; }
-
-  > video {
-    width: 100%;
-    border-radius: 6px;
-  }
+  @media (max-width: 700px) { grid-template-columns: 1fr; }
 }
 
-.project-meta {
-  margin-bottom: 2rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 2px solid var(--accent);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+// ── Project: cover ───────────────────────────────────
 
-  time {
-    font-family: 'Fraunces', serif;
-    font-style: italic;
-    font-size: 0.875rem;
-    color: var(--muted);
-  }
-}
-
-.sooc-badge {
-  font-size: 0.72rem;
-  color: var(--muted);
-  border: 1px solid var(--border);
-  border-radius: 100px;
-  padding: 0.22rem 0.75rem;
-  letter-spacing: 0.02em;
-
-  &::before {
-    content: '◎';
-    font-size: 0.65rem;
-    margin-right: 0.35em;
-  }
-}
-
-.song {
-  margin-bottom: 2rem;
-  background: var(--widget-bg);
-  border: 1px solid var(--widget-border);
-  border-radius: 16px;
-  padding: 1rem 1rem 0.85rem;
-
-  iframe {
-    width: 100%;
-    display: block;
-    border: 0;
-    border-radius: 10px;
-  }
-}
-
-// Masonry, natural aspect ratios
-.photos {
-  columns: 2;
-  column-gap: 0.4rem;
+.cover, .next {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background: var(--tint, #000);
+  color: $white;
 
   img {
-    margin-bottom: 0.4rem;
-    break-inside: avoid;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
+}
+
+.cover {
+  height: 100vh;
+  height: 100svh;
+  min-height: 26rem;
+  .cover-photo { cursor: zoom-in; }
+}
+
+.cover-text {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 9rem $gutter $gutter;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  background: linear-gradient(transparent, rgba(0,0,0,0.7));
+  pointer-events: none;
+
+  h1, .next-title { font-size: clamp(3rem, 11vw, 9rem); }
+  p { margin-top: 0.75rem; }
+}
+
+.play {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  line-height: 1.35;
+  text-decoration: none;
+
+  svg { flex: none; transition: transform 0.2s; }
+  &:hover svg { transform: scale(1.1); }
+}
+
+.player {
+  position: fixed;
+  z-index: 50;
+  right: $gutter;
+  bottom: $gutter;
+  width: min(24rem, calc(100vw - 2 * #{$gutter}));
+  min-height: 80px;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+
+  iframe { display: block; width: 100%; border: 0; border-radius: 12px; }
+}
+
+// ── Project: photos, videos and text ─────────────────
+
+.project-body {
+  padding: clamp(3rem, 9vw, 8rem) 0;
+  display: grid;
+  gap: clamp(3rem, 9vw, 8rem);
+
+  > * { min-width: 0; }
+
+  > p, > h2, > h3, > ul, > ol, > blockquote {
+    width: min(36rem, 100% - 2 * #{$gutter});
+    margin-inline: auto;
+    font-size: 1.125rem;
+  }
+  // Consecutive text belongs together, so undo most of the wide gap
+  > :is(p, h2, h3, ul, ol, blockquote) + :is(p, ul, ol, blockquote) {
+    margin-top: calc(1.25rem - clamp(3rem, 9vw, 8rem));
+  }
+  > h2 { font-size: clamp(2rem, 5vw, 3.5rem); }
+  > h3 { font-size: 1.5rem; }
+  > ul, > ol { padding-left: 1.25em; }
+  > blockquote { font-family: 'Fraunces', serif; font-style: italic; font-size: 1.5rem; line-height: 1.35; }
+
+  > video { width: min(80rem, 100% - 2 * #{$gutter}); margin-inline: auto; }
+
+}
+
+.photos {
+  img { height: auto; cursor: zoom-in; }
+
+  display: flex;
+  gap: $gap;
+  padding-inline: $gutter;
+
+  // Growing by aspect ratio gives every photo in a row the same height
+  img { flex: var(--ratio) 1 0; min-width: 0; width: 0; aspect-ratio: var(--ratio); }
+
+  &--wide { padding: 0; }
+
+  &--tall {
+    justify-content: center;
+    img { flex: none; width: auto; height: min(92svh, 130vw); }
+  }
+
+  // A whole folder: wraps into as many rows as it needs
+  &--flow {
+    flex-wrap: wrap;
+    img { flex-basis: calc(var(--ratio) * 20rem); }
+    &::after { content: ''; flex: 3 1 0; }
+  }
+}
+
+// ── Project: next ────────────────────────────────────
+
+.next {
+  height: 60svh;
+  text-decoration: none;
+  img { transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  &:hover img { transform: scale(1.03); }
+  .next-title { line-height: 1.05; }
 }
 
 // ── Lightbox ──────────────────────────────────────────
@@ -434,21 +461,30 @@ button { font: inherit; }
 // ── 404 ──────────────────────────────────────────────
 
 .not-found {
-  padding: 6rem 1.25rem;
+  padding: 6rem $gutter;
   text-align: center;
 
-  h1 { font-size: clamp(4rem, 12vw, 8rem); color: var(--border); }
-  p  { margin: 1rem 0 2.5rem; color: var(--muted); }
+  h1 { font-size: clamp(5rem, 20vw, 14rem); }
+  p  { margin: 1rem 0 2rem; }
 }
 
 // ── Small screens ────────────────────────────────────
 
-@media (max-width: 640px) {
-  .header-inner { padding: 1rem 1.25rem; }
-  .site-footer { padding: 1.5rem 1.25rem; }
-  .project-grid { padding: 1.25rem; }
-  .project-cover { height: 40vh; }
-  .project-cover-title h1 { padding: 4rem 1.25rem 1.5rem; }
-  .project-body { padding: 2rem 1.25rem 3rem; }
-  .photos { columns: 1; }
+@media (max-width: 700px) {
+  // Slices lie down, and still fill exactly one screen
+  .strip { flex-direction: column; }
+  .slice { min-height: 0; }
+  .slice-text { padding-top: 3rem; }
+  .strip:not(:has(.slice:hover, .slice:focus-visible)) .slice:first-child,
+  .slice:hover, .slice:focus-visible { flex-grow: 2; }
+
+  // Portraits stay side by side, landscapes get their own line
+  .photos--row {
+    flex-wrap: wrap;
+    img { flex-basis: calc(var(--ratio) * 13rem); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
 }

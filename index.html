@@ -1,15 +1,41 @@
 ---
 layout: default
+overlay: true
 ---
-<div class="project-grid">
-  {% assign projects = site.projects | reverse %}
-  {% for project in projects %}
-  <a href="{{ project.url | relative_url }}" class="project-card">
-    {% if project.cover %}<img class="card-cover" src="{{ project.cover | relative_url }}" alt="">{% else %}<div class="card-cover"></div>{% endif %}
-    <div class="card-overlay">
-      {% if project.category %}<span class="card-category">{{ project.category }}</span>{% endif %}
+{% assign projects = site.projects | reverse %}
+<h1 class="sr-only">Projects</h1>
+
+<div class="strip">
+  {% for project in projects limit: 4 %}
+  {% assign cover = site.data.photos[project.cover] %}
+  {% capture sizes %}(max-width: 700px) 100vw, max(50vw, calc(100vh * {{ cover.ratio }})){% endcapture %}
+  <a href="{{ project.url | relative_url }}" class="slice" style="view-transition-name: {{ project.slug }}; --tint: {{ cover.tint }}">
+    {% include photo.html path=project.cover focus=project.focus sizes=sizes eager=true %}
+    <span class="slice-text">
       <h2>{{ project.title }}</h2>
-    </div>
+      <span class="slice-song">{% if project.song %}{{ project.song.artist }}, {{ project.song.title }}{% else %}&nbsp;{% endif %}</span>
+    </span>
   </a>
   {% endfor %}
 </div>
+
+{% comment %} Once there are more projects than slices: an overview of everything, by year {% endcomment %}
+{% if projects.size > 4 %}
+<div class="overview" id="all">
+  {% assign years = projects | group_by_exp: "project", "project.date | date: '%Y'" %}
+  {% for year in years %}
+  <section class="year">
+    <h2>{{ year.name }}</h2>
+    <ul>
+      {% for project in year.items %}
+      {% assign cover = site.data.photos[project.cover] %}
+      <li><a href="{{ project.url | relative_url }}" style="--tint: {{ cover.tint }}">
+        {% include photo.html path=project.cover focus=project.focus sizes="(max-width: 700px) 45vw, 15rem" %}
+        {{ project.title }}
+      </a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>
+{% endif %}

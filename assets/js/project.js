@@ -6,55 +6,26 @@
   var prevBtn = document.getElementById('lightbox-prev');
   var nextBtn = document.getElementById('lightbox-next');
   var tooltip = document.getElementById('exif-tooltip');
-  var cache   = new Map();
-  var imgs    = Array.prototype.slice.call(document.querySelectorAll('.project-body img'));
+  var imgs    = Array.prototype.slice.call(document.querySelectorAll('.cover-photo, .photos img'));
   var current = -1;
 
-  // ── EXIF helpers ──────────────────────────────────
-
-  function formatExif(data) {
-    if (!data) return null;
-    var parts = [];
-    if (data.FNumber)         parts.push('f/' + data.FNumber);
-    if (data.ExposureTime) {
-      var t = data.ExposureTime;
-      parts.push(t < 1 ? '1⁄' + Math.round(1 / t) + 's' : t + 's');
-    }
-    if (data.ISO) parts.push('ISO ' + data.ISO);
-    if (data.FocalLength)     parts.push(Math.round(data.FocalLength) + 'mm');
-    return parts.length ? parts.join('  ·  ') : null;
-  }
-
-  function loadExif(src, cb) {
-    if (cache.has(src)) { cb(cache.get(src)); return; }
-    if (typeof exifr === 'undefined') return;
-    exifr.parse(src)
-      .then(function (data) {
-        var text = formatExif(data);
-        cache.set(src, text);
-        cb(text);
-      })
-      .catch(function () { cache.set(src, null); });
-  }
-
   // ── Lightbox ──────────────────────────────────────
+
+  function load(target, i) {
+    var photo = imgs[(i + imgs.length) % imgs.length];
+    target.sizes  = 'min(92vw, calc(84vh * ' + photo.getAttribute('width') + ' / ' + photo.getAttribute('height') + '))';
+    target.srcset = photo.srcset;
+    return photo;
+  }
 
   function showAt(i) {
     if (!imgs.length) return;
     current = (i + imgs.length) % imgs.length;
-    var src = imgs[current].src;
-    lbImg.src = src;
-    lbImg.alt = imgs[current].alt || '';
-    lbExif.textContent = '';
-    loadExif(src, function (text) {
-      if (lb.classList.contains('is-open') && lbImg.getAttribute('src') === src) {
-        lbExif.textContent = text || '';
-      }
-    });
+    lbExif.textContent = load(lbImg, current).dataset.exif;
     // Preload neighbours so prev/next feels instant
     if (imgs.length > 1) {
-      new Image().src = imgs[(current + 1) % imgs.length].src;
-      new Image().src = imgs[(current - 1 + imgs.length) % imgs.length].src;
+      load(new Image(), current + 1);
+      load(new Image(), current - 1);
     }
   }
 
@@ -67,7 +38,7 @@
   function closeLightbox() {
     lb.classList.remove('is-open');
     document.body.style.overflow = '';
-    setTimeout(function () { lbImg.src = ''; lbExif.textContent = ''; }, 200);
+    setTimeout(function () { lbImg.removeAttribute('srcset'); lbExif.textContent = ''; }, 200);
   }
 
   imgs.forEach(function (img, i) {
@@ -111,17 +82,14 @@
   // ── EXIF hover tooltip (inside photo) ─────────────
 
   imgs.forEach(function (img) {
+    if (img.classList.contains('cover-photo')) return;
     img.addEventListener('mouseenter', function () {
-      var src = this.src;
-      var el  = this;
-      loadExif(src, function (text) {
-        if (!text || !el.matches(':hover')) return;
-        tooltip.textContent = text;
-        var r = el.getBoundingClientRect();
-        tooltip.style.left = (r.left + 12) + 'px';
-        tooltip.style.top  = (r.bottom - (tooltip.offsetHeight || 32) - 12) + 'px';
-        tooltip.classList.add('is-visible');
-      });
+      if (!img.dataset.exif) return;
+      tooltip.textContent = img.dataset.exif;
+      var r = img.getBoundingClientRect();
+      tooltip.style.left = (r.left + 12) + 'px';
+      tooltip.style.top  = (r.bottom - (tooltip.offsetHeight || 32) - 12) + 'px';
+      tooltip.classList.add('is-visible');
     });
     img.addEventListener('mouseleave', function () {
       tooltip.classList.remove('is-visible');
