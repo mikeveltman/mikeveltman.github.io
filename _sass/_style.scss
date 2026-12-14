@@ -189,6 +189,8 @@ button { font: inherit; }
   font-size: 0.95rem;
   opacity: 0;
   transition: opacity 0.4s;
+
+  svg { margin-right: 0.45em; vertical-align: -0.1em; }
 }
 
 // One slice is open: the newest, or the one being pointed at
