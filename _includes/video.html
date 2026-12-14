@@ -1,0 +1,2 @@
+{%- comment %} One video from assets/videos/. Optional poster: path to a still image. {% endcomment -%}
+<video controls playsinline preload="metadata" src="{{ '/assets/videos/' | append: include.file | relative_url }}"{% if include.poster %} poster="{{ include.poster | relative_url }}"{% endif %}></video>

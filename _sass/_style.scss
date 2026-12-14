@@ -1,66 +1,51 @@
-// ── Compile-time constants ───────────────────────────
-// Only used for values that must always be white/fixed (overlay text, etc.)
+// Overlay text on photos is always white, in both themes
 $white: #FFFFFF;
 
-// ── CSS custom properties ────────────────────────────
-// Light theme (default). Dark theme overrides follow below.
-// --page-bg, --page-accent, --page-accent-dark, --page-border are
-// additionally overridden by ColorThief.js on project pages.
+// ── Themes ───────────────────────────────────────────
 
 :root {
   --bg:            #EDEAE3;
   --text:          #111010;
   --muted:         #787270;
   --accent:        #1C3F2E;
-  --accent-dark:   #142d20;
   --border:        #D5D0C8;
-  --surface:       rgba(255, 255, 255, 0.7);
   --glass-bg:      rgba(237, 234, 227, 0.65);
   --glass-border:  rgba(255, 255, 255, 0.45);
   --widget-bg:     rgba(255, 255, 255, 0.18);
   --widget-border: rgba(255, 255, 255, 0.35);
-
-  // Page-level (ColorThief overrides these on project pages)
-  --page-bg:          var(--bg);
-  --page-accent:      var(--accent);
-  --page-accent-dark: var(--accent-dark);
-  --page-border:      var(--border);
 }
-
-// ── Dark theme ────────────────────────────────────────
 
 @mixin dark-theme {
   --bg:            #1A1917;
   --text:          #E8E4DC;
   --muted:         #9B9793;
   --accent:        #5B9E76;
-  --accent-dark:   #3D7A56;
   --border:        #302E2B;
-  --surface:       rgba(40, 38, 35, 0.7);
   --glass-bg:      rgba(22, 21, 19, 0.75);
   --glass-border:  rgba(255, 255, 255, 0.07);
   --widget-bg:     rgba(255, 255, 255, 0.06);
   --widget-border: rgba(255, 255, 255, 0.1);
+
+  .theme-toggle .icon-sun  { display: block; }
+  .theme-toggle .icon-moon { display: none; }
 }
 
-// System preference (unless manually overridden)
+// System preference, unless the visitor picked a theme
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { @include dark-theme; }
 }
-// Manual override
 :root[data-theme="dark"] { @include dark-theme; }
 
-// ── Reset ────────────────────────────────────────────
+// ── Base ─────────────────────────────────────────────
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
-html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; }
 
 body {
-  background: var(--page-bg);
+  background: var(--bg);
   color: var(--text);
   font-family: 'DM Sans', sans-serif;
-  font-size: 1rem;
   line-height: 1.65;
   min-height: 100vh;
   display: flex;
@@ -68,31 +53,23 @@ body {
   transition: background 0.4s ease, color 0.3s ease;
 }
 
-// ── Typography ───────────────────────────────────────
+main { flex: 1; }
 
-h1, h2, h3, h4 {
+h1, h2, h3 {
   font-family: 'Fraunces', serif;
+  font-style: italic;
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
 
-h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); }
-h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
-h3 { font-size: 1.2rem; }
+a { color: var(--accent); text-underline-offset: 3px; }
 
-p { margin-bottom: 1em; }
-p:last-child { margin-bottom: 0; }
+img, video { max-width: 100%; display: block; }
 
-a {
-  color: var(--page-accent);
-  text-decoration: none;
-  &:hover { text-decoration: underline; }
-}
+button { font: inherit; }
 
-img { max-width: 100%; display: block; }
-
-// ── Header ───────────────────────────────────────────
+// ── Header & footer ──────────────────────────────────
 
 .site-header {
   position: sticky;
@@ -105,7 +82,6 @@ img { max-width: 100%; display: block; }
   transition: background 0.4s ease, border-color 0.4s ease;
 }
 
-// Inner wrapper constrains header content to the same width as page content
 .header-inner {
   max-width: 940px;
   margin: 0 auto;
@@ -115,39 +91,16 @@ img { max-width: 100%; display: block; }
   justify-content: space-between;
 }
 
-.site-header {
-  .site-title {
-    font-family: 'Fraunces', serif;
-    font-size: 1.3rem;
-    font-weight: 700;
-    font-style: italic;
-    color: var(--text);
-    letter-spacing: -0.01em;
-    &:hover { color: var(--page-accent); text-decoration: none; }
-  }
-
-  .header-actions {
-    display: flex;
-    align-items: center;
-    gap: 2rem;
-  }
-
-  nav {
-    display: flex;
-    gap: 2rem;
-
-    a {
-      color: var(--text);
-      font-family: 'Fraunces', serif;
-      font-size: 0.9rem;
-      font-style: italic;
-      font-weight: 400;
-      &:hover { color: var(--page-accent); text-decoration: none; }
-    }
-  }
+.site-title {
+  font-family: 'Fraunces', serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  font-style: italic;
+  color: var(--text);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  &:hover { color: var(--accent); }
 }
-
-// ── Theme toggle ──────────────────────────────────────
 
 .theme-toggle {
   background: none;
@@ -155,207 +108,36 @@ img { max-width: 100%; display: block; }
   cursor: pointer;
   color: var(--text);
   padding: 0.2rem;
-  display: flex;
-  align-items: center;
   line-height: 1;
   transition: color 0.15s;
+  &:hover { color: var(--accent); }
 
-  &:hover { color: var(--page-accent); }
-
-  // Default: show moon (light mode → click to go dark)
   .icon-sun  { display: none; }
   .icon-moon { display: block; }
 }
 
-// Show sun when dark (click to go back to light)
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .theme-toggle {
-    .icon-sun  { display: block; }
-    .icon-moon { display: none; }
-  }
-}
-[data-theme="dark"] .theme-toggle {
-  .icon-sun  { display: block; }
-  .icon-moon { display: none; }
-}
-
-
-// ── Footer ───────────────────────────────────────────
-
 .site-footer {
   padding: 2rem 2.5rem;
-  border-top: 1px solid var(--page-border);
+  border-top: 1px solid var(--border);
   font-size: 0.8rem;
   color: var(--muted);
-  margin-top: auto;
-  transition: border-color 0.4s ease;
 }
 
-main { flex: 1; }
-
-// ── Buttons ──────────────────────────────────────────
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45em;
-  padding: 0.65rem 1.5rem;
-  background: var(--page-accent);
-  color: $white !important;
-  font-size: 0.875rem;
-  font-weight: 500;
-  border-radius: 100px;
-  transition: background 0.15s;
-  &:hover { background: var(--page-accent-dark); text-decoration: none !important; }
-}
-
-.btn-outline {
-  background: transparent;
-  border: 1.5px solid var(--page-accent);
-  color: var(--page-accent) !important;
-  border-radius: 100px;
-  &:hover { color: $white !important; text-decoration: none !important; }
-}
-
-// ── Hero banner (optional full-bleed photo above hero text) ──────────────
-
-.hero-banner {
-  width: 100%;
-  max-height: 48vh;
-  min-height: 260px;
-  overflow: hidden;
-
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-}
-
-// ── Hero ─────────────────────────────────────────────
-
-.hero {
-  padding: 7rem 2.5rem 5rem;
-  max-width: 940px;
-  margin: 0 auto;
-  width: 100%;
-
-  h1 { margin-bottom: 1.75rem; font-style: italic; }
-
-  .hero-sub {
-    font-size: 1.1rem;
-    color: var(--muted);
-    max-width: 500px;
-    margin-bottom: 2.5rem;
-    line-height: 1.6;
-  }
-
-  .hero-links { display: flex; gap: 0.75rem; flex-wrap: wrap; }
-
-  // Reduce top padding when a banner image sits directly above
-  &--below-banner { padding-top: 3.5rem; }
-
-  // Split layout: intro text on the left, photo card on the right
-  &--split {
-    padding-top: 5rem;
-    padding-bottom: 4rem;
-    display: grid;
-    grid-template-columns: 1fr 240px;
-    align-items: center;
-    gap: 4rem;
-  }
-
-  &__photo {
-    img {
-      width: 100%;
-      aspect-ratio: 3 / 4;
-      object-fit: cover;
-      border-radius: 16px;
-      box-shadow: 0 12px 40px rgba(0,0,0,0.13);
-      display: block;
-    }
-  }
-}
-
-// ── Section ──────────────────────────────────────────
-
-.section {
-  padding: 2.5rem 2.5rem;
-  max-width: 940px;
-  margin: 0 auto;
-  width: 100%;
-  border-top: 1px solid var(--page-border);
-}
-
-// Reusable label — works inside .section and standalone
-.section__label {
-  font-family: 'Fraunces', serif;
-  font-style: italic;
-  font-size: 0.85rem;
-  font-weight: 400;
-  color: var(--muted);
-  margin-bottom: 1.75rem;
-  padding-left: 0.75rem;
-  border-left: 2px solid var(--page-accent);
-  transition: border-color 0.4s ease, color 0.3s ease;
-}
-
-// ── Post list ────────────────────────────────────────
-
-.post-list {
-  list-style: none;
-
-  li {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
-    padding: 1rem 0;
-    border-bottom: 1px solid var(--page-border);
-
-    a {
-      color: var(--text);
-      font-family: 'Fraunces', serif;
-      font-style: italic;
-      font-weight: 700;
-      font-size: 1rem;
-      line-height: 1.2;
-      &:hover { color: var(--page-accent); text-decoration: none; }
-    }
-
-    time { font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
-  }
-}
-
-.see-all {
-  display: inline-block;
-  margin-top: 1.5rem;
-  font-family: 'Fraunces', serif;
-  font-style: italic;
-  font-size: 0.9rem;
-  color: var(--page-accent);
-  &:hover { text-decoration: underline; }
-}
-
-// ── Project grid ─────────────────────────────────────
+// ── Project grid (home) ──────────────────────────────
 
 .project-grid {
+  max-width: 940px;
+  margin: 0 auto;
+  padding: 2.5rem;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 1rem;
 }
 
-.project-group {
-  margin-top: 2.5rem;
-  .section__label { margin-bottom: 1.25rem; }
-}
-
 .project-card {
   display: block;
   position: relative;
-  color: var(--text);
-  background: var(--surface);
+  text-decoration: none;
   border-radius: 12px;
   overflow: hidden;
   transition: transform 0.2s, box-shadow 0.2s;
@@ -363,7 +145,6 @@ main { flex: 1; }
   &:hover {
     transform: translateY(-2px);
     box-shadow: 0 12px 32px rgba(0,0,0,0.15);
-    text-decoration: none;
   }
 
   .card-cover {
@@ -391,14 +172,10 @@ main { flex: 1; }
     background: linear-gradient(transparent, rgba(0,0,0,0.7));
     pointer-events: none;
 
-    h3 {
-      font-family: 'Fraunces', serif;
-      font-style: italic;
+    h2 {
       font-size: 1rem;
-      font-weight: 700;
       color: $white;
       text-shadow: 0 1px 6px rgba(0,0,0,0.35);
-      margin-bottom: 0;
     }
   }
 
@@ -417,265 +194,142 @@ main { flex: 1; }
   }
 }
 
-// ── Page layout ──────────────────────────────────────
-
-.page-wrap {
-  max-width: 700px;
-  margin: 0 auto;
-  padding: 4rem 2.5rem;
-
-  h1 { margin-bottom: 2.5rem; font-style: italic; }
-  h2 { margin: 2em 0 0.6em; }
-  h3 { margin: 1.5em 0 0.4em; }
-  ul, ol { margin: 0.75em 0 1em 1.5em; }
-  li + li { margin-top: 0.35em; }
-
-  a:not(.btn):not(.btn-outline) {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .external-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 2.5rem;
-  }
-
-  // Wide variant — listing pages (Projects, Blog) match the 940px homepage width
-  &--wide { max-width: 940px; }
-
-  // Optional profile photo — rendered as circular avatar above page content
-  .about-photo {
-    margin-bottom: 2rem;
-
-    img {
-      width: 120px;
-      height: 120px;
-      border-radius: 50%;
-      object-fit: cover;
-      display: block;
-    }
+// No hover on touch screens, so covers would stay blurred forever
+@media (hover: none) {
+  .project-card .card-cover {
+    filter: none;
+    transform: none;
   }
 }
 
-// ── Blog post ─────────────────────────────────────────
+// ── Project page ─────────────────────────────────────
 
-.post {
-  max-width: 700px;
-  margin: 0 auto;
-  padding: 4rem 2.5rem;
+.project-cover {
+  height: 60vh;
+  min-height: 300px;
+  overflow: hidden;
+  position: relative;
+  background: var(--border);
 
-  &-header {
-    margin-bottom: 3rem;
-    padding-bottom: 2rem;
-    border-bottom: 1px solid var(--page-border);
-
-    h1 { margin-bottom: 0.6rem; font-style: italic; }
-
-    time {
-      font-family: 'Fraunces', serif;
-      font-style: italic;
-      font-size: 0.875rem;
-      color: var(--muted);
-    }
-  }
-
-  // Created + updated dates row
-  .post-dates {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    flex-wrap: wrap;
-  }
-
-  &-content {
-    h2 { margin: 2em 0 0.6em; font-style: italic; }
-    h3 { margin: 1.5em 0 0.4em; }
-    ul, ol { margin: 0.75em 0 1em 1.5em; }
-    li + li { margin-top: 0.35em; }
-    img { margin: 1.75em 0; }
-
-    blockquote {
-      border-left: 2px solid var(--page-accent);
-      padding: 0.25rem 0 0.25rem 1.25rem;
-      margin: 1.5em 0;
-      color: var(--muted);
-      font-family: 'Fraunces', serif;
-      font-style: italic;
-    }
-
-    a { text-decoration: underline; text-underline-offset: 3px; }
-  }
-}
-
-// Shared by post + project layouts: "Updated date" badge next to creation date
-.post-updated {
-  font-family: 'Fraunces', serif;
-  font-style: italic;
-  font-size: 0.875rem;
-  color: var(--muted);
-
-  &::before {
-    content: '·';
-    margin: 0 0.5rem;
-  }
-}
-
-// ── Drop cap ─────────────────────────────────────────
-
-.post-content > p:first-of-type::first-letter {
-  font-family: 'Fraunces', serif;
-  font-weight: 700;
-  font-size: 3.6em;
-  line-height: 0.82;
-  float: left;
-  margin: 0.04em 0.08em 0 0;
-  color: var(--text);
-}
-
-// ── Project page ──────────────────────────────────────
-
-.project-page {
-
-  .project-cover {
+  img {
     width: 100%;
-    height: 60vh;
-    min-height: 300px;
-    overflow: hidden;
-    position: relative;
-
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      filter: blur(12px);
-      transform: scale(1.06);
-    }
-
-    .project-cover-title {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: linear-gradient(transparent, rgba(0,0,0,0.55));
-
-      // Inner wrapper aligns title to same max-width as project body
-      &__inner {
-        max-width: 940px;
-        margin: 0 auto;
-        padding: 5rem 2.5rem 2.5rem;
-      }
-
-      h1 {
-        // Smaller than global h1 — this sits on a photo overlay
-        font-size: clamp(1.75rem, 4vw, 3rem);
-        color: $white;
-        font-style: italic;
-        text-shadow: 0 2px 16px rgba(0,0,0,0.45);
-        margin-bottom: 0;
-      }
-    }
+    height: 100%;
+    object-fit: cover;
+    filter: blur(12px);
+    transform: scale(1.06);
   }
+}
 
-  .project-body {
+.project-cover-title {
+  position: absolute;
+  inset: auto 0 0;
+  background: linear-gradient(transparent, rgba(0,0,0,0.55));
+
+  h1 {
     max-width: 940px;
     margin: 0 auto;
-    padding: 2.5rem 2.5rem 5rem;
+    padding: 7rem 2.5rem 2.5rem;
+    font-size: clamp(1.75rem, 4vw, 3rem);
+    color: $white;
+    text-shadow: 0 2px 16px rgba(0,0,0,0.45);
   }
+}
 
-  &-header {
-    margin-bottom: 2rem;
-    padding-bottom: 1.5rem;
-    border-bottom: 2px solid var(--page-accent);
-    transition: border-color 0.4s ease;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.75rem;
+.project-body {
+  max-width: 940px;
+  margin: 0 auto;
+  padding: 2.5rem 2.5rem 5rem;
 
-    time {
-      font-family: 'Fraunces', serif;
-      font-style: italic;
-      font-size: 0.875rem;
-      color: var(--muted);
-    }
+  // Text between photos and videos: readable line length, centred
+  > p, > h2, > h3, > ul, > ol, > blockquote {
+    max-width: 620px;
+    margin: 0 auto 1em;
   }
-
-  .project-dates {
-    display: flex;
-    align-items: center;
-    gap: 0;
-  }
-
-  // Straight-from-camera badge
-  .sooc-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35em;
-    font-size: 0.72rem;
-    font-family: 'DM Sans', sans-serif;
+  > h2, > h3 { margin-top: 2em; }
+  > ul, > ol { padding-left: 1.5em; }
+  > blockquote {
+    border-left: 2px solid var(--accent);
+    padding-left: 1.25rem;
     color: var(--muted);
-    border: 1px solid var(--page-border);
-    border-radius: 100px;
-    padding: 0.22rem 0.75rem;
-    letter-spacing: 0.02em;
-    transition: border-color 0.4s ease, color 0.3s ease;
-
-    &::before {
-      content: '◎';
-      font-size: 0.65rem;
-    }
+    font-family: 'Fraunces', serif;
+    font-style: italic;
   }
 
-  // Music widget — frosted glass wrapper around Spotify embed
-  .music-widget {
-    margin-bottom: 2rem;
-    background: var(--widget-bg);
-    backdrop-filter: blur(16px) saturate(160%);
-    -webkit-backdrop-filter: blur(16px) saturate(160%);
-    border: 1px solid var(--widget-border);
-    border-radius: 16px;
-    padding: 1rem 1rem 0.85rem;
-    transition: background 0.4s ease, border-color 0.4s ease;
+  // A single photo, written as ![](...), uses the full width
+  > p:has(> img) { max-width: none; }
 
-    &__label {
-      font-family: 'Fraunces', serif;
-      font-style: italic;
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-bottom: 0.7rem;
-      padding-left: 0.1rem;
-    }
-
-    iframe {
-      width: 100%;
-      display: block;
-      border-radius: 10px;
-    }
+  img {
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+    cursor: zoom-in;
   }
 
-  // Masonry photo gallery — natural aspect ratios, no forced crop
-  .photo-gallery {
-    columns: 2;
-    column-gap: 0.4rem;
-    margin: 2.5rem 0;
+  > .photos, > video, > p:has(> img) { margin: 2.5rem 0; }
 
-    img {
-      width: 100%;
-      height: auto;
-      display: block;
-      margin-bottom: 0.4rem;
-      break-inside: avoid;
-      cursor: zoom-in;
-      border-radius: 6px;
-    }
+  > video {
+    width: 100%;
+    border-radius: 6px;
   }
+}
 
-  p { margin-bottom: 1em; }
-  a { text-decoration: underline; text-underline-offset: 3px; }
+.project-meta {
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 2px solid var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  time {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+}
+
+.sooc-badge {
+  font-size: 0.72rem;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 0.22rem 0.75rem;
+  letter-spacing: 0.02em;
+
+  &::before {
+    content: '◎';
+    font-size: 0.65rem;
+    margin-right: 0.35em;
+  }
+}
+
+.song {
+  margin-bottom: 2rem;
+  background: var(--widget-bg);
+  border: 1px solid var(--widget-border);
+  border-radius: 16px;
+  padding: 1rem 1rem 0.85rem;
+
+  iframe {
+    width: 100%;
+    display: block;
+    border: 0;
+    border-radius: 10px;
+  }
+}
+
+// Masonry, natural aspect ratios
+.photos {
+  columns: 2;
+  column-gap: 0.4rem;
+
+  img {
+    margin-bottom: 0.4rem;
+    break-inside: avoid;
+  }
 }
 
 // ── Lightbox ──────────────────────────────────────────
@@ -754,54 +408,6 @@ main { flex: 1; }
   }
 }
 
-// ── Polaroid display ──────────────────────────────────
-
-.polaroid-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.75rem;
-  margin: 2.5rem 0;
-  align-items: flex-start;
-}
-
-.polaroid {
-  background: $white; // Polaroid frame is intentionally always white
-  padding: 0.7rem 0.7rem 2.25rem;
-  box-shadow: 2px 4px 16px rgba(0,0,0,0.13);
-  width: calc(33.33% - 1.2rem);
-  border-radius: 4px;
-  transform: rotate(var(--tilt));
-  transition: transform 0.2s, box-shadow 0.2s;
-
-  &:hover {
-    transform: rotate(0deg) scale(1.02);
-    box-shadow: 4px 8px 24px rgba(0,0,0,0.18);
-    z-index: 1;
-    position: relative;
-  }
-
-  &:nth-child(3n+1) { --tilt: -1.8deg; }
-  &:nth-child(3n+2) { --tilt:  1.3deg; }
-  &:nth-child(3n)   { --tilt: -0.7deg; }
-
-  img {
-    width: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
-    display: block;
-  }
-
-  figcaption {
-    margin-top: 0.6rem;
-    font-family: 'Fraunces', serif;
-    font-style: italic;
-    font-size: 0.82rem;
-    color: var(--muted);
-    text-align: center;
-    line-height: 1.3;
-  }
-}
-
 // ── EXIF tooltip ──────────────────────────────────────
 
 .exif-tooltip {
@@ -825,151 +431,24 @@ main { flex: 1; }
   &.is-visible { opacity: 1; }
 }
 
-// ── Vinyl grid ────────────────────────────────────────
+// ── 404 ──────────────────────────────────────────────
 
-.vinyl-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 1.25rem;
-  margin-top: 2.5rem;
+.not-found {
+  padding: 6rem 1.25rem;
+  text-align: center;
+
+  h1 { font-size: clamp(4rem, 12vw, 8rem); color: var(--border); }
+  p  { margin: 1rem 0 2.5rem; color: var(--muted); }
 }
 
-.vinyl-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-
-  img {
-    width: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border-radius: 6px;
-    display: block;
-    transition: transform 0.2s, box-shadow 0.2s;
-  }
-
-  &:hover img {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 24px rgba(0,0,0,0.18);
-  }
-
-  .vinyl-title {
-    font-family: 'Fraunces', serif;
-    font-style: italic;
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: var(--text);
-    line-height: 1.25;
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    -webkit-box-orient: vertical;
-  }
-
-  .vinyl-artist {
-    font-size: 0.72rem;
-    color: var(--muted);
-  }
-}
-
-#vinyl-status {
-  color: var(--muted);
-  font-family: 'Fraunces', serif;
-  font-style: italic;
-  margin-top: 2rem;
-}
-
-// ── Reading widget (Goodreads stats) ─────────────────
-
-.reading-widget {
-  margin-top: 2rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 1.25rem 1.5rem;
-  transition: background 0.4s ease, border-color 0.4s ease;
-
-  &__count {
-    font-family: 'Fraunces', serif;
-    font-style: italic;
-    font-size: 0.875rem;
-    color: var(--muted);
-  }
-
-  &__current {
-    margin-top: 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  &__label {
-    display: block;
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-    color: var(--muted);
-    margin-bottom: 0.1rem;
-  }
-
-  &__book {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    color: var(--text);
-    text-decoration: none;
-    &:hover { text-decoration: none; }
-
-    img {
-      width: 36px;
-      height: 54px;
-      object-fit: cover;
-      border-radius: 3px;
-      flex-shrink: 0;
-    }
-
-    strong {
-      display: block;
-      font-size: 0.875rem;
-      font-weight: 500;
-    }
-
-    em {
-      display: block;
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-style: italic;
-      font-family: 'Fraunces', serif;
-    }
-  }
-}
-
-// ── Touch devices: disable card hover blur ────────────
-// On phones/tablets there's no hover — photos would be permanently blurred
-@media (hover: none) {
-  .project-card .card-cover {
-    filter: blur(0);
-    transform: scale(1);
-  }
-}
-
-// ── Responsive ───────────────────────────────────────
+// ── Small screens ────────────────────────────────────
 
 @media (max-width: 640px) {
   .header-inner { padding: 1rem 1.25rem; }
-  .site-header .header-actions { gap: 1.25rem; }
-  .site-header nav { gap: 1.25rem; }
   .site-footer { padding: 1.5rem 1.25rem; }
-  .hero { padding: 3.5rem 1.25rem 2.5rem; }
-  .section { padding: 2rem 1.25rem; }
-  .page-wrap, .post { padding: 2.5rem 1.25rem; }
-  .project-page .project-body { padding: 2rem 1.25rem 3rem; }
-  .project-page .project-cover { height: 40vh; }
-  .project-page .project-cover .project-cover-title__inner { padding: 3rem 1.25rem 1.5rem; }
-  .project-page .photo-gallery { columns: 1; }
-  .polaroid { width: calc(50% - 0.875rem); }
-  .hero--split { grid-template-columns: 1fr; padding-top: 3rem; }
-  .hero--split .hero__photo { order: -1; }
-  .hero--split .hero__photo img { max-width: 160px; aspect-ratio: 1 / 1; }
+  .project-grid { padding: 1.25rem; }
+  .project-cover { height: 40vh; }
+  .project-cover-title h1 { padding: 4rem 1.25rem 1.5rem; }
+  .project-body { padding: 2rem 1.25rem 3rem; }
+  .photos { columns: 1; }
 }

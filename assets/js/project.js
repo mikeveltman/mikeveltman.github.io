@@ -7,7 +7,7 @@
   var nextBtn = document.getElementById('lightbox-next');
   var tooltip = document.getElementById('exif-tooltip');
   var cache   = new Map();
-  var imgs    = Array.prototype.slice.call(document.querySelectorAll('.photo-gallery img'));
+  var imgs    = Array.prototype.slice.call(document.querySelectorAll('.project-body img'));
   var current = -1;
 
   // ── EXIF helpers ──────────────────────────────────
@@ -20,7 +20,7 @@
       var t = data.ExposureTime;
       parts.push(t < 1 ? '1⁄' + Math.round(1 / t) + 's' : t + 's');
     }
-    if (data.ISOSpeedRatings) parts.push('ISO ' + data.ISOSpeedRatings);
+    if (data.ISO) parts.push('ISO ' + data.ISO);
     if (data.FocalLength)     parts.push(Math.round(data.FocalLength) + 'mm');
     return parts.length ? parts.join('  ·  ') : null;
   }
@@ -28,7 +28,7 @@
   function loadExif(src, cb) {
     if (cache.has(src)) { cb(cache.get(src)); return; }
     if (typeof exifr === 'undefined') return;
-    exifr.parse(src, ['FNumber', 'ExposureTime', 'ISOSpeedRatings', 'FocalLength'])
+    exifr.parse(src)
       .then(function (data) {
         var text = formatExif(data);
         cache.set(src, text);

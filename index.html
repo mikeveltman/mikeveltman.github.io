@@ -1,0 +1,15 @@
+---
+layout: default
+---
+<div class="project-grid">
+  {% assign projects = site.projects | reverse %}
+  {% for project in projects %}
+  <a href="{{ project.url | relative_url }}" class="project-card">
+    {% if project.cover %}<img class="card-cover" src="{{ project.cover | relative_url }}" alt="">{% else %}<div class="card-cover"></div>{% endif %}
+    <div class="card-overlay">
+      {% if project.category %}<span class="card-category">{{ project.category }}</span>{% endif %}
+      <h2>{{ project.title }}</h2>
+    </div>
+  </a>
+  {% endfor %}
+</div>

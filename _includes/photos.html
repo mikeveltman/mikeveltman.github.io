@@ -1,0 +1,11 @@
+{%- comment %} Every photo in assets/photos/<dir>/, ordered by filename. {% endcomment -%}
+{%- assign prefix = "/assets/photos/" | append: include.dir | append: "/" -%}
+{%- assign files = site.static_files | sort: "path" -%}
+<div class="photos">
+{%- for file in files -%}
+{%- assign ext = file.extname | downcase -%}
+{%- if file.path contains prefix and ".jpg.jpeg.png.webp" contains ext %}
+<img src="{{ file.path | relative_url }}" alt="" loading="lazy" decoding="async">
+{%- endif -%}
+{%- endfor %}
+</div>

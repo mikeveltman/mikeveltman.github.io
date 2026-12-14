@@ -1,75 +1,34 @@
 ---
 layout: default
 ---
+<article class="project">
 
-<article class="project-page">
-
-  {% if page.cover %}
   <div class="project-cover">
-    <img src="{{ page.cover }}" alt="{{ page.title }}">
+    {% if page.cover %}<img src="{{ page.cover | relative_url }}" alt="">{% endif %}
     <div class="project-cover-title">
-      <div class="project-cover-title__inner">
-        <h1>{{ page.title }}</h1>
-      </div>
+      <h1>{{ page.title }}</h1>
     </div>
   </div>
-  {% endif %}
 
   <div class="project-body">
-
-    <header class="project-page-header">
-      <div class="project-dates">
-        {% if page.date %}
-        <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %Y" }}</time>
-        {% endif %}
-        {% assign created_d = page.date | date: "%Y-%m-%d" %}
-        {% assign updated_d = page.last_modified_at | date: "%Y-%m-%d" %}
-        {% if updated_d and updated_d != created_d %}
-        <span class="post-updated">Updated {{ page.last_modified_at | date: "%B %Y" }}</span>
-        {% endif %}
-      </div>
-      {% if page.straight_from_camera %}
-      <span class="sooc-badge">Photos are straight from camera</span>
-      {% endif %}
+    <header class="project-meta">
+      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %Y" }}</time>
+      {% if page.straight_from_camera %}<span class="sooc-badge">Photos are straight from camera</span>{% endif %}
     </header>
 
-    {% if page.spotify %}
-      {% if page.spotify contains '?' %}
-        {% assign spotify_src = page.spotify | append: '&autoplay=1' %}
-      {% else %}
-        {% assign spotify_src = page.spotify | append: '?autoplay=1' %}
-      {% endif %}
-    <div class="music-widget">
-      <!-- <p class="music-widget__label">Music to go along with the project.</p> -->
-      <iframe style="border-radius:10px"
-        src="{{ spotify_src }}"
-        width="100%" height="152" frameborder="0"
-        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-        allowfullscreen loading="eager"></iframe>
+    {% if page.song %}
+    {%- comment %} Accepts any Spotify track link: the part after /track/ is the id {% endcomment %}
+    {%- assign track = page.song | split: "/track/" | last | split: "?" | first %}
+    <div class="song">
+      <iframe src="https://open.spotify.com/embed/track/{{ track }}?autoplay=1" title="Song for {{ page.title | escape }}" height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
     </div>
     {% endif %}
 
     {{ content }}
-
-    {% if page.photo_dir %}
-      {% assign gallery_prefix = "/assets/photos/" | append: page.photo_dir | append: "/" %}
-      <div class="photo-gallery">
-        {% for f in site.static_files %}
-          {% assign ext = f.extname | downcase %}
-          {% if f.path contains gallery_prefix %}
-            {% if ext == ".jpg" or ext == ".jpeg" or ext == ".png" or ext == ".webp" %}
-              <img src="{{ f.path }}" alt="" loading="lazy" decoding="async">
-            {% endif %}
-          {% endif %}
-        {% endfor %}
-      </div>
-    {% endif %}
-
   </div>
 
 </article>
 
-<!-- Lightbox overlay -->
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
   <button class="lightbox__close" id="lightbox-close" aria-label="Close">&#x2715;</button>
   <button class="lightbox__nav lightbox__nav--prev" id="lightbox-prev" aria-label="Previous photo">&#x2039;</button>
@@ -77,10 +36,8 @@ layout: default
   <button class="lightbox__nav lightbox__nav--next" id="lightbox-next" aria-label="Next photo">&#x203a;</button>
   <div class="lightbox__exif" id="lightbox-exif"></div>
 </div>
-
-<!-- EXIF tooltip (inside photo on hover) -->
 <div class="exif-tooltip" id="exif-tooltip"></div>
 
-<!-- exifr is vendored (v7.1.3) so no third-party CDN script runs on this site -->
-<script src="{{ site.baseurl }}/assets/js/exifr-lite.umd.js"></script>
-<script src="{{ site.baseurl }}/assets/js/project.js"></script>
+<!-- exifr v7.1.3, vendored -->
+<script src="{{ '/assets/js/exifr-lite.umd.js' | relative_url }}"></script>
+<script src="{{ '/assets/js/project.js' | relative_url }}"></script>
