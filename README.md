@@ -28,7 +28,7 @@ Write text anywhere, in Markdown.
 {% include photos.html dir="my-project" show="DSCF4" %}
 ```
 
-**Photos** go in `assets/photos/<project>/`. The layout follows from what you show:
+**Photos** go in `assets/photos/<project>/`, made by [`process-photos.sh`](#preparing-photos). The layout follows from what you show:
 
 | You write | You get |
 | --- | --- |
@@ -46,12 +46,22 @@ While building, [`_plugins/photos.rb`](_plugins/photos.rb) makes small WebP vers
 
 ### Preparing photos
 
-```bash
-brew install imagemagick exiftool   # once
-./process-photos.sh assets/photos/my-project
+Keep originals **outside this repo**, one folder per project, and back them up:
+
+```
+~/Pictures/mikeveltman.nl/my-project/DSCF1234.jpeg
 ```
 
-This resizes, compresses and watermarks photos, and strips GPS and serial numbers. It **overwrites the files**, so keep your originals elsewhere. Photos that were already processed are skipped.
+Then make the web copies:
+
+```bash
+brew install imagemagick exiftool   # once
+./process-photos.sh my-project
+```
+
+This writes smaller, watermarked copies to `assets/photos/my-project/`, without GPS or serial numbers. Originals are never changed. Photos that already have a copy are skipped; use `--force` to redo them.
+
+Never commit an original. This repo is public, and git keeps every version, even after the file is replaced or deleted.
 
 ## The homepage
 

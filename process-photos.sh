@@ -1,22 +1,48 @@
 #!/usr/bin/env bash
-# process-photos.sh — compress, watermark and strip private EXIF from all JPEGs
-# in assets/photos/
+# process-photos.sh — make small, watermarked web copies of your original photos
+#
+# Originals live OUTSIDE this public repo, one folder per project:
+#   ~/Pictures/mikeveltman.nl/<project>/photo.jpeg
+# Copies are written to assets/photos/<project>/. Originals are never changed.
 #
 # Usage:
-#   ./process-photos.sh              # process all photos
-#   ./process-photos.sh assets/photos/zwolle   # process one folder
+#   ./process-photos.sh                    # all projects, new photos only
+#   ./process-photos.sh zwolle             # one project
+#   ./process-photos.sh --force zwolle     # also redo photos that already have a copy
+#
+# Originals somewhere else? PHOTO_ORIGINALS=/path/to/folder ./process-photos.sh
 #
 # Requires ImageMagick + exiftool: brew install imagemagick exiftool
 
 set -euo pipefail
 
 WATERMARK_TEXT="mikeveltman.nl"
-MAX_PX=3000          # longest edge
+MAX_PX=2048          # longest edge
 QUALITY=78          # JPEG quality (78 is a good balance for web)
-TARGET_DIR="${1:-assets/photos}"
-# EXIF marker written after processing; files that carry it are skipped,
-# so running the script twice never re-compresses or double-watermarks
-PROCESSED_MARKER="processed-for-mikeveltman.nl"
+
+REPO="$(cd "$(dirname "$0")" && pwd -P)"
+ORIGINALS="${PHOTO_ORIGINALS:-$HOME/Pictures/mikeveltman.nl}"
+
+FORCE=false
+if [ "${1:-}" = "--force" ]; then
+  FORCE=true
+  shift
+fi
+PROJECT="${1:-}"
+
+if [ ! -d "$ORIGINALS/$PROJECT" ]; then
+  echo "Error: folder not found: $ORIGINALS/$PROJECT"
+  exit 1
+fi
+ORIGINALS="$(cd "$ORIGINALS" && pwd -P)"
+
+# Originals inside the repo could be committed, and git never forgets
+case "$ORIGINALS/" in
+  "$REPO"/*)
+    echo "Error: keep originals outside this repo (now: $ORIGINALS)"
+    exit 1
+    ;;
+esac
 
 if ! command -v magick &>/dev/null && ! command -v convert &>/dev/null; then
   echo "Error: ImageMagick not found. Install with: brew install imagemagick"
@@ -51,14 +77,21 @@ if [ -z "$FONT" ]; then
 fi
 echo "Using font: $FONT"
 
+# Work in a temporary folder, so a failed run never leaves a half-finished
+# photo (or one with its metadata still in it) inside the repo
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+
 count=0
 skipped=0
 while IFS= read -r -d '' file; do
-  if [ "$(exiftool -s3 -UserComment "$file" 2>/dev/null)" = "$PROCESSED_MARKER" ]; then
+  relative="${file#"$ORIGINALS"/}"
+  target="$REPO/assets/photos/$relative"
+  if [ -e "$target" ] && [ "$FORCE" = false ]; then
     skipped=$((skipped + 1))
     continue
   fi
-  echo "Processing: $file"
+  echo "Processing: $relative"
   "$IM" "$file" \
     -auto-orient \
     -resize "${MAX_PX}x${MAX_PX}>" \
@@ -68,16 +101,15 @@ while IFS= read -r -d '' file; do
     -font "$FONT" \
     -pointsize 20 \
     -annotate +16+14 "$WATERMARK_TEXT" \
-    "$file"
-  # Strip private metadata (serials, artist, GPS) — lossless, keeps
-  # FNumber/ExposureTime/ISO/FocalLength for the EXIF tooltip on the site.
-  # Also writes the processed marker so a second run skips this file.
-  exiftool -quiet -overwrite_original \
-    -SerialNumber= -BodySerialNumber= -LensSerialNumber= \
-    -InternalSerialNumber= -Artist= -IFD1:Artist= -gps:all= \
-    -UserComment="$PROCESSED_MARKER" \
-    "$file"
+    "$TMP/photo.jpg"
+  # Remove all metadata (GPS, serial numbers, embedded previews), then put back
+  # only the colour profile and the camera settings shown on the site
+  exiftool -quiet -overwrite_original -all= -tagsFromFile @ \
+    -ICC_Profile -FNumber -ExposureTime -ISO -FocalLength \
+    "$TMP/photo.jpg"
+  mkdir -p "$(dirname "$target")"
+  mv -f "$TMP/photo.jpg" "$target"
   count=$((count + 1))
-done < <(find "$TARGET_DIR" -type f \( -iname "*.jpg" -o -iname "*.jpeg" \) -print0)
+done < <(find "$ORIGINALS/$PROJECT" -type f \( -iname "*.jpg" -o -iname "*.jpeg" \) -print0)
 
-echo "Done — processed $count photo(s), skipped $skipped already-processed."
+echo "Done — processed $count photo(s), skipped $skipped that already have a copy."
