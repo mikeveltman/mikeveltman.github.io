@@ -135,6 +135,10 @@ button { font: inherit; }
 
 .site-footer {
   padding: 1.5rem $gutter;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
   font-size: 0.875rem;
 }
 .has-player .site-footer { padding-bottom: 8rem; }
@@ -340,7 +344,7 @@ button { font: inherit; }
 
   &--tall {
     justify-content: center;
-    img { flex: none; width: auto; height: min(92svh, 130vw); }
+    img { flex: none; width: auto; height: min(92svh, calc((100vw - 2 * #{$gutter}) / var(--ratio))); }
   }
 
   // A whole folder: wraps into as many rows as it needs
@@ -429,11 +433,6 @@ button { font: inherit; }
     &:hover { color: $white; }
     &--prev { left: 0.5rem; }
     &--next { right: 0.5rem; }
-
-    @media (max-width: 640px) {
-      font-size: 2.25rem;
-      padding: 0.75rem 0.5rem;
-    }
   }
 }
 
@@ -476,15 +475,42 @@ button { font: inherit; }
   // Slices lie down, and still fill exactly one screen
   .strip { flex-direction: column; }
   .slice { min-height: 0; }
-  .slice-text { padding-top: 3rem; }
+  .slice .slice-text { padding: 3rem $gutter 1rem; }
+  // A hidden song title would push the project title up
+  .slice-song { display: none; }
+  .strip:not(:has(.slice:hover, .slice:focus-visible)) .slice:first-child .slice-song,
+  .slice:hover .slice-song, .slice:focus-visible .slice-song { display: block; }
   .strip:not(:has(.slice:hover, .slice:focus-visible)) .slice:first-child,
   .slice:hover, .slice:focus-visible { flex-grow: 2; }
 
-  // Portraits stay side by side, landscapes get their own line
-  .photos--row {
+  // Song below the title, however short the title is
+  .cover-text { flex-direction: column; align-items: start; }
+
+  // Portraits stay side by side, landscapes get their own line.
+  // Growing by at least 1 makes a portrait that is left over fill its line too.
+  .photos--row, .photos--flow {
     flex-wrap: wrap;
-    img { flex-basis: calc(var(--ratio) * 13rem); }
+    img { flex: calc(var(--ratio) * 10) 1 calc(var(--ratio) * 12rem); }
+    &::after { content: none; }
   }
+
+  // Below the photo instead of on top of it
+  .lightbox__nav {
+    top: auto;
+    bottom: 1rem;
+    transform: none;
+    padding: 0.75rem 1.25rem;
+  }
+}
+
+// Phones on their side: covers still fit on one screen
+@media (max-height: 480px) and (orientation: landscape) {
+  .strip, .cover { min-height: 0; }
+}
+
+// Touch screens fake a hover on tap, which would leave the tooltip behind
+@media (hover: none) {
+  .exif-tooltip { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

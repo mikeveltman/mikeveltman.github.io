@@ -2,6 +2,9 @@ title: Mike Veltman
 description: Projects by Mike Veltman, in photos, video and music.
 url: https://mikeveltman.nl
 
+# Shown in the footer, for requests for original photos
+email: contact@mikeveltman.nl
+
 # Share image for pages without a cover
 og_image: /assets/photos/pantropica/green.jpeg
 

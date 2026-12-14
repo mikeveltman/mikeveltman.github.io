@@ -42,6 +42,9 @@
       </div>
   </header>
   <main>{{ content }}</main>
-  <footer class="site-footer">© {{ site.time | date: "%Y" }} {{ site.title }}</footer>
+  <footer class="site-footer">
+    <span>© {{ site.time | date: "%Y" }} {{ site.title }}</span>
+    <span>Want a photo in its original quality? <a href="mailto:{{ site.email }}">{{ site.email }}</a></span>
+  </footer>
 </body>
 </html>

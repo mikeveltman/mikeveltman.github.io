@@ -35,7 +35,8 @@
 {%- for path in paths -%}
 {%- assign photo = site.data.photos[path] -%}
 {%- assign ratio = photo.ratio -%}
-{%- if ratio > 1 -%}{%- assign phone = "100vw" -%}{%- else -%}{%- assign phone = "50vw" -%}{%- endif -%}
+{%- comment %} On phones only a pair of portraits is sure to share a line; others may fill it {% endcomment -%}
+{%- if paths.size == 2 and total < 2 -%}{%- assign phone = "50vw" -%}{%- else -%}{%- assign phone = "100vw" -%}{%- endif -%}
 {%- case kind -%}
 {%- when "wide" -%}{%- assign sizes = "100vw" -%}
 {%- when "tall" -%}{%- capture sizes -%}min(calc(92vh * {{ ratio }}), 90vw){%- endcapture -%}
