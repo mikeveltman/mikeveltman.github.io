@@ -34,7 +34,7 @@ concurrency:
 jobs:
   # Build job
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     # Skip deploy when the triggering Goodreads fetch failed
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     steps:

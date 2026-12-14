@@ -10,14 +10,14 @@ bundle exec jekyll serve --livereload
 
 Open [http://localhost:4000](http://localhost:4000). The site reloads automatically when you save a file.
 
-> **First time?** You need Ruby 3.2.1 and bundler. See setup below.
+> **First time?** You need Ruby 3.4.10 and bundler. See setup below.
 
 ### First-time setup
 
 ```bash
 brew install rbenv ruby-build
 echo 'eval "$(rbenv init - zsh)"' >> ~/.zshrc && source ~/.zshrc
-rbenv install 3.2.1
+rbenv install 3.4.10
 gem install bundler:2.7.1
 bundle install
 ```
